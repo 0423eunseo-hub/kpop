@@ -43,22 +43,30 @@ fetch('./data/roster.json')
     button.disabled = true;
   });
 
+
 button.addEventListener('click', () => {
   if (!members.length) return;
+
   const chosen = members[Math.floor(Math.random() * members.length)];
-  // 나무위키 검색은 +로 연결한 검색어 모두를 포함하는 결과를 찾도록 한다.
-  // 멤버별 문서명을 임의로 조합하지 않아 잘못된 문서로 직접 이동하는 일을 피한다.
-  const query = `${chosen.group}+${chosen.name}`;
-  const url = `https://namu.wiki/search/${encodeURIComponent(query)}`;
-  const opened = window.open(url, '_blank');
-  if (!opened) {
-    statusEl.textContent = '팝업이 차단됐어요. 이 사이트의 팝업을 허용해 주세요.';
+
+  // 로스터에 저장된 개인 나무위키 문서명을 사용
+  const title = chosen.wikiTitle;
+
+  if (!title) {
+    statusEl.textContent = `${chosen.name}의 개인 문서명이 등록되지 않았어요.`;
     statusEl.classList.add('error');
     return;
   }
-  statusEl.textContent = `${chosen.group} · ${chosen.name} 검색 결과를 새 탭으로 열었어요.`;
+
+  const url = `https://namu.wiki/w/${encodeURIComponent(title)}`;
+  const opened = window.open(url, '_blank');
+
+  if (!opened) {
+    statusEl.textContent = '팝업이 차단됐어요. 팝업을 허용해 주세요.';
+    statusEl.classList.add('error');
+    return;
+  }
+
+  statusEl.textContent = `${chosen.group} · ${chosen.name} 개인 문서를 열었어요.`;
   statusEl.classList.remove('error');
 });
-</script>
-</body>
-</html>
